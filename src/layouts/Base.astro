@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { socials } from '../data/socials';
+interface Props { title: string; description?: string }
+/** Opens web links in a new tab. A mailto link stays in place. */
+const external = (url: string) => (url.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
+const { title, description = 'Darius Calugar — things I build.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      // Set the theme before the first paint, so the page does not flash.
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <a href="/" class="name"><span class="dot"></span> Darius Calugar</a>
+        <nav>
+          <a class="label" href="/#work">Work</a>
+          <a class="label" href="/#about">About</a>
+          <span class="sep"></span>
+          {socials.map((s) => (
+             <a class="icon" href={s.url} {...external(s.url)} aria-label={s.name} title={s.name}>
+              <Icon path={s.icon} size={18} />
+            </a>
+          ))}
+          <span class="sep"></span>
+          <button class="icon theme" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" /></svg>
+            <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="bottom">
+      <div class="wrap">
+        <div class="cols">
+          <div>
+            <p class="label">Elsewhere</p>
+            <p class="pitch">Find more of my work, or get in touch.</p>
+          </div>
+          <ul>
+            {socials.map((s) => (
+              <li>
+                <a href={s.url} {...external(s.url)}>
+                  <Icon path={s.icon} size={22} />
+                  <span class="sname">{s.name}</span>
+                  <span class="label handle">{s.handle}</span>
+                  <span class="arrow">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="label legal">© {new Date().getFullYear()} Darius Calugar</p>
+      </div>
+    </footer>
+    <script is:inline>
+      document.querySelector('.theme').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 10; background: var(--grid), var(--paper); border-bottom: 1px solid transparent; }
+  .bar { height: var(--header); display: flex; justify-content: space-between; align-items: center; }
+  .name { text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  nav { display: flex; align-items: center; gap: 20px; }
+  nav a { text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  .sep { width: 1px; height: 18px; background: var(--line); }
+  .icon { display: flex; color: var(--ink); }
+  .theme { background: none; border: 0; padding: 0; cursor: pointer; }
+  .theme:hover { color: var(--accent); }
+  .sun { display: none; }
+  :global([data-theme='dark']) .sun { display: block; }
+  :global([data-theme='dark']) .moon { display: none; }
+
+  .bottom { margin-top: 160px; padding: 96px 0 48px; border-top: 1px solid var(--line); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .pitch { font-size: 28px; line-height: 1.3; letter-spacing: -0.015em; margin-top: 16px; max-width: 360px; }
+  ul { list-style: none; padding: 0; }
+  li a { display: grid; grid-template-columns: 22px 1fr auto 20px; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 20px; }
+  li:first-child a { border-top: 1px solid var(--line); }
+  li a:hover { color: var(--accent); }
+  li a:hover .arrow { transform: translate(2px, -2px); }
+  .arrow { transition: transform .15s; text-align: right; }
+  .legal { margin-top: 96px; }
+  @media (max-width: 720px) {
+    .cols { grid-template-columns: 1fr; gap: 32px; }
+    nav .label, .sep:first-of-type { display: none; }
+    .handle { display: none; }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project } = Astro.props as { project: Project };
+---
+<Base title={`${project.name} — Darius Calugar`} description={project.summary}>
+  <section class="wrap intro">
+    <a href="/#work" class="label back">← All work</a>
+    <div class="title">
+      {project.logo && <img src={project.logo} alt="" width="72" height="72" />}
+      <div>
+        <h1>{project.name}</h1>
+        <p class="label">{[project.year, project.status, ...project.tags].filter(Boolean).join(' · ')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    {project.playUrl ? (
+      <div class="game">
+        <iframe src={project.playUrl} title={`Play ${project.name}`} allow="fullscreen" loading="lazy"></iframe>
+      </div>
+    ) : (
+      <img class="hero" src={project.images[0]} alt={`${project.name} screenshot`} />
+    )}
+    <div class="actions">
+      {project.playUrl && <a class="btn" href={project.playUrl} target="_blank" rel="noopener">Open full screen ↗</a>}
+      {project.links.map((l, i) => (
+        <a class={!project.playUrl && i === 0 ? 'btn' : 'btn ghost'} href={l.url} target="_blank" rel="noopener">{l.label}</a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap body">
+    <div class="label">About the project</div>
+    <div class="text">
+      {project.description.map((d) => <p>{d}</p>)}
+      <p class="label platforms">Platforms: {project.platforms.join(' · ')}</p>
+    </div>
+  </section>
+
+  {project.downloads && (
+    <section class="wrap body">
+      <div class="label">Download</div>
+      <ul class="downloads">
+        {project.downloads.map((d) => (
+          <li>
+            <span class="platform">{d.platform}</span>
+            <span class="label">{[d.label, d.size].filter(Boolean).join(' · ')}</span>
+            {d.url
+              ? <a class="btn ghost small" href={d.url} download>Download ↓</a>
+              : <span class="label na">Not available</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="wrap shots">
+    {(project.playUrl ? project.images : project.images.slice(1)).map((src, i) => <img src={src} alt={`${project.name} screenshot ${i + 1}`} loading="lazy" />)}
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: 48px; padding-bottom: 48px; }
+  .back { text-decoration: none; }
+  .title { display: flex; gap: 20px; align-items: center; margin-top: 32px; }
+  .title img { border-radius: 14px; }
+  h1 { font-size: clamp(36px, 5vw, 56px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 8px; }
+  .game, .hero { width: min(100%, calc(72vh * 16 / 9)); margin: 0 auto; }
+  .game { aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  .hero { display: block; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+  .game iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+  .body { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; margin-top: 96px; }
+  .text p { font-size: 20px; line-height: 1.55; margin-bottom: 16px; }
+  .text p.platforms { margin-top: 24px; font-size: 12px; line-height: 1.6; }
+  .downloads { list-style: none; padding: 0; }
+  .downloads li { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .downloads li:first-child { border-top: 1px solid var(--line); }
+  .platform { font-size: 20px; }
+  .small { padding: 8px 16px; font-size: 14px; }
+  .na { padding: 8px 16px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; }
+  .shots img { border-radius: 6px; }
+  @media (max-width: 720px) { .body, .shots { grid-template-columns: 1fr; gap: 16px; } }
+</style>

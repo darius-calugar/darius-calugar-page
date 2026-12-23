@@ -1,0 +1,14 @@
+{
+  "name": "darius-calugar-page",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "simple-icons": "^16.41.0"
+  }
+}

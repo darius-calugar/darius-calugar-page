@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+const total = String(projects.length).padStart(2, '0');
+---
+<Base title="Darius Calugar">
+  <section class="screen hero">
+    <div class="wrap">
+      <p class="label">Cluj-Napoca, Romania</p>
+      <h1>I build software,<br />and games on the side.</h1>
+      <p class="label role"><span class="dot"></span> Currently working as a software engineer at RebelDot</p>
+      <p class="lede">I like to make things that people can play with: apps, games, and the tools in between.</p>
+    </div>
+    <div class="wrap hint"><a href="#work" class="label">Selected work ↓</a></div>
+  </section>
+
+  <div id="work">
+    {projects.map((p, i) => (
+      <section class="screen project" id={p.slug}>
+        <div class="wrap grid">
+          <div class="info">
+            <p class="label"><span class="accent">{String(i + 1).padStart(2, '0')}</span> / {total}</p>
+            <h2><a href={`/projects/${p.slug}/`}>{p.name}</a></h2>
+            <p class="summary">{p.summary}</p>
+            <p class="label">{[p.year, ...p.tags].filter(Boolean).join(' · ')}</p>
+            <p class="label">{p.platforms.join(' · ')}</p>
+            <div class="actions">
+              <a class="btn" href={`/projects/${p.slug}/`}>{p.playUrl ? 'Play in browser' : 'View project'} →</a>
+            </div>
+          </div>
+          <a class="shot" href={`/projects/${p.slug}/`} tabindex="-1">
+            <img src={p.images[0]} alt={`${p.name} screenshot`} loading="lazy" />
+          </a>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section id="about" class="screen about">
+    <div class="wrap">
+      <p class="label">About</p>
+      <div class="cols">
+        <p class="big">I started with games, then moved to app development. These days I write Flutter apps professionally, and I still return to game dev when an idea is too good to leave alone.</p>
+        <p>Flutter and Dart at work. Unity, Blender, and Flutter for side projects. I also gave a few Flutter workshops and talks. The links below are the best way to reach me.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .screen { display: flex; flex-direction: column; justify-content: center; padding: 120px 0; }
+  .hero { position: relative; min-height: calc(100svh - var(--header)); padding: 48px 0; }
+  h1 { font-size: clamp(40px, 7vw, 88px); line-height: 1.02; font-weight: 500; letter-spacing: -0.035em; margin: 20px 0 28px; }
+  .role { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+  .lede { font-size: 20px; color: var(--muted); max-width: 560px; line-height: 1.5; }
+  .hint { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); }
+  .hint a { text-decoration: none; }
+
+  .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
+  .info { display: flex; flex-direction: column; gap: 16px; }
+  h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { color: var(--accent); }
+  .summary { font-size: 19px; line-height: 1.5; color: var(--muted); max-width: 420px; }
+  .actions { margin-top: 12px; }
+  .project:nth-child(even) .grid { grid-template-columns: 7fr 5fr; }
+  .project:nth-child(even) .shot { order: -1; }
+  .shot img { width: 100%; max-height: 60vh; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--line); }
+
+  .cols { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; padding-top: 32px; }
+  .big { font-size: 28px; line-height: 1.3; letter-spacing: -0.015em; }
+  .cols p:last-child { color: var(--muted); line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    .grid, .cols { grid-template-columns: 1fr; gap: 24px; }
+    .shot, .project:nth-child(even) .shot { order: -1; }
+    .project:nth-child(even) .grid { grid-template-columns: 1fr; }
+    .screen { padding: 64px 0; }
+    .hero { padding: 48px 0 96px; }
+  }
+</style>
